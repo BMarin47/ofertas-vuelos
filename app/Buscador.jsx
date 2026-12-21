@@ -1,6 +1,6 @@
 'use client';
-import { useMemo, useState } from 'react';
-import { corta } from '../lib/fechas.mjs';
+import { useEffect, useMemo, useState } from 'react';
+import { corta, hoyAR } from '../lib/fechas.mjs';
 import { textoEscalas } from '../lib/plantilla.mjs';
 
 const VACIO = { origen: '', region: '', precio: '', mes: '', solo: false };
@@ -28,8 +28,12 @@ function Vuelo({ o, origen }) {
   );
 }
 
-export default function Buscador({ ofertas, actualizado, origenes, regiones }) {
+export default function Buscador({ ofertas: todas, actualizado, origenes, regiones }) {
   const [f, setF] = useState(VACIO);
+  // La página se genera una vez por día: en el navegador se ocultan los vuelos que ya salieron.
+  const [hoy, setHoy] = useState('');
+  useEffect(() => setHoy(hoyAR()), []);
+  const ofertas = useMemo(() => todas.filter((o) => o.ida >= hoy), [todas, hoy]);
   const poner = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const meses = useMemo(() => [...new Set(ofertas.map((o) => o.ida.slice(0, 7)))].sort(), [ofertas]);
   const hayOfertas = ofertas.some((o) => o.esOferta);

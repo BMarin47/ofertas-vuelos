@@ -33,10 +33,9 @@ jobs:
           cache: npm
       - run: npm ci --omit=dev --ignore-scripts
       - name: Identidad de los commits
-        # Vercel gratuito solo despliega commits del dueño de la cuenta.
         run: |
-          git config user.name "${{ github.repository_owner }}"
-          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Buscar precios
         id: recolectar
         if: github.event_name == 'schedule' || inputs.recolectar

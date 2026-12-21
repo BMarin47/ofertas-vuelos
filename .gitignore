@@ -4,4 +4,4 @@ node_modules/
 !.env.example
 .vercel/
 .claude/
-demo-local.mjs
+out/

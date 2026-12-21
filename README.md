@@ -6,7 +6,7 @@ Busca vuelos baratos de ida y vuelta desde Buenos Aires, Córdoba, Mendoza y San
 - **Límite:** 8 por día y 250 por mes, contadas antes de cada consulta. También se respeta el saldo de la cuenta. Si frena, avisa por correo.
 - **Oferta:** 20% o más por debajo del promedio de los días anteriores de esa ruta (mínimo 3 días con datos).
 - **Correo:** `scripts/correo.mjs`. No repite una ruta salvo que baje de precio o pasen 60 días.
-- **Datos:** `data/*.json`, actualizados por GitHub Actions. Vercel vuelve a desplegar con cada cambio.
+- **Datos:** `data/*.json`, actualizados por GitHub Actions. La web se publica en GitHub Pages después de cada búsqueda y de cada cambio en `main`.
 
 ## Claves
 GitHub → Settings → Secrets and variables → Actions: `SERPAPI_KEY`, `GMAIL_USER`, `GMAIL_APP_PASSWORD`, `MAIL_TO`. Variable opcional: `SITE_URL`.

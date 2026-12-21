@@ -4,9 +4,6 @@ import { hoyAR } from '../lib/fechas.mjs';
 import { vigente } from '../lib/ofertas.mjs';
 import Buscador from './Buscador.jsx';
 
-// Los datos llegan con cada despliegue; esto además quita solo las ofertas vencidas.
-export const revalidate = 3600;
-
 export default async function Pagina() {
   const { actualizado, ofertas } = await leer('ofertas');
   const hoy = hoyAR();

@@ -1,6 +1,9 @@
+// GitHub Pages sirve archivos estáticos desde /<repositorio>/.
+const base = process.env.BASE_PATH || '';
 export default {
+  output: 'export',
+  basePath: base,
+  trailingSlash: true,
   poweredByHeader: false,
   turbopack: { root: import.meta.dirname },
-  // La página se regenera cada hora en Vercel y necesita los JSON junto a la función.
-  outputFileTracingIncludes: { '/': ['./data/**/*.json'] },
 };
