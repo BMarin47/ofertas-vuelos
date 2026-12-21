@@ -1,0 +1,64 @@
+name: Ofertas diarias
+on:
+  schedule:
+    # Arranca 8:37 (Argentina, UTC-3) para tener los datos listos y mandar el correo a las 9:00.
+    - cron: '37 11 * * *'
+    # Respaldo por si GitHub saltea el primero: no repite nada si ya se hizo.
+    - cron: '37 12 * * *'
+  workflow_dispatch:
+    inputs:
+      recolectar:
+        description: Buscar precios (gasta hasta 8 búsquedas)
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: diario
+  cancel-in-progress: false
+env:
+  TZ: America/Argentina/Buenos_Aires
+  FORZAR: ${{ github.event_name == 'workflow_dispatch' }}
+jobs:
+  ofertas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Identidad de los commits
+        # Vercel gratuito solo despliega commits del dueño de la cuenta.
+        run: |
+          git config user.name "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+      - name: Buscar precios
+        id: recolectar
+        if: github.event_name == 'schedule' || inputs.recolectar
+        run: node scripts/recolectar.mjs
+        env:
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      - name: Guardar precios y contador
+        if: always()
+        run: bash scripts/guardar.sh "Precios"
+      - name: Esperar a las 9:00
+        if: ${{ !cancelled() && github.event_name == 'schedule' }}
+        run: |
+          falta=$(( $(date -d '09:00' +%s) - $(date +%s) ))
+          if [ "$falta" -gt 0 ] && [ "$falta" -lt 1800 ]; then sleep "$falta"; fi
+      - name: Mandar correo
+        if: ${{ !cancelled() }}
+        run: node scripts/correo.mjs
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SITE_URL: ${{ vars.SITE_URL }}
+      - name: Guardar enviados
+        if: always()
+        run: bash scripts/guardar.sh "Correo"
